@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Task Manager — Ứng dụng quản lý công việc serverless trên AWS">
+    <title>Task Manager — Quản lý Công việc</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header__inner">
+                <div class="header__brand">
+                    <div class="header__logo">📋</div>
+                    <h1 class="header__title">Task Manager</h1>
+                </div>
+                <div class="header__user">
+                    <span class="header__email"></span>
+                    <button id="btn-logout" class="btn btn--ghost btn--sm">Đăng xuất</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Stats Bar -->
+        <section class="stats-bar" aria-label="Thống kê">
+            <div class="stat-card">
+                <div class="stat-card__value">0</div>
+                <div class="stat-card__label">Tổng cộng</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__value">0</div>
+                <div class="stat-card__label">Đang làm</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__value">0</div>
+                <div class="stat-card__label">Hoàn thành</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__value">0</div>
+                <div class="stat-card__label">Ưu tiên cao</div>
+            </div>
+        </section>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar__filters">
+                <select id="filter-priority" class="filter-select" aria-label="Lọc theo ưu tiên">
+                    <option value="all">Tất cả ưu tiên</option>
+                    <option value="high">🔴 Cao</option>
+                    <option value="medium">🟡 Trung bình</option>
+                    <option value="low">🟢 Thấp</option>
+                </select>
+                <select id="filter-status" class="filter-select" aria-label="Lọc theo trạng thái">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="pending">Đang làm</option>
+                    <option value="done">Hoàn thành</option>
+                </select>
+                <input type="date" id="filter-date" class="filter-input" aria-label="Lọc theo ngày hết hạn">
+            </div>
+            <button id="btn-add-task" class="btn btn--primary">
+                <span>+</span> Tạo mới
+            </button>
+        </div>
+
+        <!-- Task List -->
+        <section class="tasks-grid" aria-label="Danh sách công việc">
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+                <span>Đang tải công việc...</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Create/Edit Task Modal -->
+    <div id="task-modal" class="modal-overlay">
+        <div class="modal">
+            <h2 id="modal-title" class="modal__title">Tạo công việc mới</h2>
+            <form id="task-form">
+                <div class="form-group">
+                    <label for="task-title">Tiêu đề *</label>
+                    <input type="text" id="task-title" name="title" required
+                           placeholder="Nhập tiêu đề công việc..." maxlength="200">
+                </div>
+                <div class="form-group">
+                    <label for="task-desc">Mô tả</label>
+                    <textarea id="task-desc" name="description"
+                              placeholder="Mô tả chi tiết (tùy chọn)..." maxlength="1000"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="task-priority">Mức ưu tiên</label>
+                    <select id="task-priority" name="priority">
+                        <option value="low">Thấp</option>
+                        <option value="medium" selected>Trung bình</option>
+                        <option value="high">Cao</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="task-dueDate">Ngày hết hạn</label>
+                    <input type="date" id="task-dueDate" name="dueDate">
+                </div>
+                <div class="form-group">
+                    <label for="task-status">Trạng thái</label>
+                    <select id="task-status" name="status">
+                        <option value="pending">Đang làm</option>
+                        <option value="done">Hoàn thành</option>
+                    </select>
+                </div>
+                <div class="modal__actions">
+                    <button type="button" id="btn-modal-cancel" class="btn btn--ghost">Hủy</button>
+                    <button type="submit" class="btn btn--primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

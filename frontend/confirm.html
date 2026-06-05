@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Xác nhận tài khoản — Task Manager">
+    <title>Xác nhận tài khoản — Task Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-card__logo">
+                <div class="auth-card__logo-icon">✉️</div>
+                <h1 class="auth-card__title">Xác nhận Email</h1>
+                <p class="auth-card__subtitle">Nhập mã xác nhận đã gửi tới email của bạn</p>
+            </div>
+
+            <form id="confirm-form">
+                <div class="form-group">
+                    <label for="confirm-email">Email</label>
+                    <input type="email" id="confirm-email" name="email" required
+                           placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="confirm-code">Mã xác nhận</label>
+                    <input type="text" id="confirm-code" name="code" required
+                           placeholder="Nhập mã 6 chữ số" maxlength="6" pattern="[0-9]{6}">
+                </div>
+                <button type="submit" id="btn-confirm" class="btn btn--primary">
+                    Xác nhận
+                </button>
+            </form>
+
+            <div class="auth-card__footer" style="margin-bottom: 12px;">
+                <a href="#" id="btn-resend">Gửi lại mã xác nhận</a>
+            </div>
+            <div class="auth-card__footer">
+                <a href="login.html">← Quay lại đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            function showToast(msg, type) {
+                let container = document.querySelector(".toast-container");
+                if (!container) {
+                    container = document.createElement("div");
+                    container.className = "toast-container";
+                    document.body.appendChild(container);
+                }
+                const toast = document.createElement("div");
+                toast.className = `toast toast--${type}`;
+                const icons = { success: "✓", error: "✕", info: "ℹ" };
+                toast.innerHTML = `<span>${icons[type] || "ℹ"}</span><span>${msg}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.animation = "slideOut 0.3s ease forwards";
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+
+            // Pre-fill email nếu có từ signup
+            const savedEmail = sessionStorage.getItem("confirmEmail");
+            if (savedEmail) {
+                document.getElementById("confirm-email").value = savedEmail;
+            }
+
+            const form = document.getElementById("confirm-form");
+            const btn = document.getElementById("btn-confirm");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const email = form.email.value.trim();
+                const code = form.code.value.trim();
+
+                btn.disabled = true;
+                btn.innerHTML = `<div class="spinner"></div> Đang xác nhận...`;
+
+                try {
+                    await Auth.confirmSignUp(email, code);
+                    showToast("Xác nhận thành công! Đang chuyển tới đăng nhập...", "success");
+                    sessionStorage.removeItem("confirmEmail");
+                    setTimeout(() => window.location.href = "login.html", 1500);
+                } catch (error) {
+                    console.error("Confirm error:", error);
+                    let msg = error.message;
+
+                    if (msg.includes("CodeMismatchException")) {
+                        msg = "Mã xác nhận không đúng. Vui lòng kiểm tra lại.";
+                    } else if (msg.includes("ExpiredCodeException")) {
+                        msg = "Mã xác nhận đã hết hạn. Vui lòng yêu cầu mã mới.";
+                    }
+
+                    showToast(msg, "error");
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "Xác nhận";
+                }
+            });
+
+            // Gửi lại mã
+            document.getElementById("btn-resend").addEventListener("click", async (e) => {
+                e.preventDefault();
+                const email = form.email.value.trim();
+                if (!email) {
+                    showToast("Vui lòng nhập email", "error");
+                    return;
+                }
+
+                try {
+                    await Auth.resendConfirmationCode(email);
+                    showToast("Đã gửi lại mã xác nhận!", "success");
+                } catch (error) {
+                    showToast(error.message, "error");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
